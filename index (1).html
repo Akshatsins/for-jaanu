@@ -41,6 +41,26 @@ p { margin: 0; }
 .live i { width: 8px; height: 8px; background: #fff; display: block; animation: blink 1.2s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
 
+/* Interactive scene: the two sprites sit on a background with them removed, and walk when she hovers or votes. */
+.scene { position: relative; overflow: hidden; border: 2px solid var(--line); line-height: 0; --bx: 8.65%; --gx: 80.62%; }
+.scene img { display: block; image-rendering: pixelated; }
+.scene .bgimg { width: 100%; height: auto; }
+.sprite { position: absolute; top: 21.93%; height: auto; transition: left 0.5s steps(8, end); }
+.sprite.boy { left: var(--bx); width: 9.9%; }
+.sprite.girl { left: var(--gx); width: 10.04%; }
+.scene.near { --bx: 16.3%; --gx: 73.1%; }
+.scene.leaving { --bx: -12%; }
+.scene.leaving .sprite { transition-duration: 0.7s; }
+.scene.together { --bx: 39.54%; --gx: 50.56%; }
+.scene.together .sprite { transition: left 2s steps(24, end); }
+.scene.moving .sprite { animation: bob 0.36s steps(1, end) infinite alternate; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-3%); } }
+.hearts { position: absolute; inset: 0; pointer-events: none; }
+.hrt { position: absolute; left: 50%; top: 4%; width: 5%; margin-left: -2.5%; height: auto; }
+.hrt.float { animation: rise 1.6s steps(8, end) forwards; }
+@keyframes rise { from { transform: translate(var(--dx, 0px), 0); opacity: 1; } to { transform: translate(var(--dx, 0px), -34px); opacity: 0; } }
+.hrt.still { top: 3%; animation: beat 0.8s steps(1, end) infinite alternate; }
+@keyframes beat { from { transform: scale(1); } to { transform: scale(1.18); } }
 .nominee { border: 2px solid var(--red); background: var(--panel); padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: 5px 5px 0 var(--red); }
 .nominee .label { font-family: var(--display); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
 .nominee h1 { font-size: clamp(34px, 9vw, 48px); }
@@ -79,6 +99,9 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
 @media (prefers-reduced-motion: reduce) {
   .live i { animation: none; }
   button { transition: none; }
+  .sprite, .scene.together .sprite { transition: none; }
+  .scene.moving .sprite, .hrt.still { animation: none; }
+  .hrt.float { display: none; }
 }
 </style>
 <style>html,body{margin:0}</style>
@@ -110,6 +133,12 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   <section class="vote" aria-labelledby="vote-title">
     <h2 id="vote-title">Cast your vote</h2>
     <p class="sub">One vote. Bigg Boss is listening.</p>
+    <div id="scene" class="scene" role="img" aria-label="Pixel art of Akshat on the left and Jaanu on the right, standing apart at night">
+      <img class="bgimg" src="data:image/png;base64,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" alt="" width="717" height="187">
+      <img class="sprite boy" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEcAAABvCAYAAAC+T91EAAACO0lEQVR4Xu2cPy9DURiHXW0MLEiKFpEYjCLEQuwdrJ0sFomYmG0SVmwSkVhM/QI+ACIEX0AiKfF/sDAQIUbnNvc955er/j3P2Jz3nOb2+b09t+1pND62VGdxXDlJHNL8evRmzeHDQ2Yocsd95dwW9daA/wwXJwEuTgJRoadkJiet3P8kqvU3F8whVhqYgzkamIM5GpiDORqYgzkamIM5GpiDORqYgzkamJNAVrum4WwvT8aKinOb5kRunU9NWmAOPUcDczBHI/vakrMr7+0hCtWa9E+CWBErDcxJexP4nb1CXdvdPPr0Wsyh52hgTto9x4fBqbVPw47Xp33KTNx5P0hrbhfMoedoYA7maGAO5mhgDuZoRO0DM8GVh/MdqZx1cLm6uIo9lu/KBz+/agwvXsfOVVgQK2KlgTmYo1Gzr4Orsbd1YD7r/EQ6DVmBWBErDcxJwGsT2HC3HbzpK7cXtJdLoHRzGVz1nCuam0LMoedoYA7maETdnb3Bzfa/QKyIlQbmYI4G5mCOBuZgjkZUKS+Ym8DRWfsAx1+EWBErDcxJINt9tuFxWTMeY34Xuyvxw3EumEPP0cAczNHIdq68mJWZ6O81ZB+IFbHSwJykTeD+qn1ggxtPYIccAj2HdyuNqGd0JLiy6anN/PTQh8fGW/M3MrVci7vyAOg59BwNzMEcDczBHA3MwRwNzMEcDczBHA3MwRwNzMEcDczBHA3MwRwN6R8Jzk93tNUcWvv7zHlquZYLsSJWGpiTwDshO1TMaq3bqgAAAABJRU5ErkJggg==" alt="" width="71" height="111">
+      <img class="sprite girl" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABvCAYAAABPRIbJAAACk0lEQVR4Xu2cQUsUYRjHd0pB6BQSRAftGmhgFESC4FcIOgS10ScQ9hB+g6TDgn4BcQs81VGPgSAIRQt18BrRIYhOKYgmRuBl3nmX//D+Z6Zt+/2O4zPvOzv8nv8+s7uYXZt+0FKMH747UzX/IieX7mTqui+ogv8dbpCAGyQYi/19VDMnJHydsUzCIFrMA4MwyCMa0ilMTV6Xp3358VnWDBu0GC3mgUFqUDy9fCUyQKnTijSZL3XlXexeYBAZ5IFBGORR2aDYJE2+IdBitJgHBqlBURXUyfuXHbn87cddWVMnGEQGeWAQBnlgEAZ5YBAGeSQPiuGQd+PhinclAzj8dZy07v7mcu681IGTFqPFPDBIMDbxdauSn9eFPf+HMJdiNYq61i0LBpFBHhiEQR7RQTH8arfJbxH+JrE3LFqMFvPAIDUoqoJBjH86kqemDIYhBzPtwrH9zfyhMtcSo0zWYhAZ5IFBGOQRDekyg+HJ7IS3c6vV2l3dk2vML8mSSq5lELQYLeaBQXUNip3+LbW2ZkGv8bqvl0mlTNZiEBnkgUEY5JH8NN8UvasXi1s9vZs/tl4cONvfTiu5RFqMFvPAIDUoLnReFUp2uo/UeY0Ry5JesHtVeRO7FxhEBnlgEAZ5ZN+31+Tvgyp5ck+EQXHIIYPIII+hf1iNDoHPd71XfU537oNchxajxTwwCIM8MAiDPDAIgzwwCIM8MAiDPDBIkE3P31M1UT6+6eU+iXy78UKus/jkWa7m5v22/Kf74T6plNkrBgaRQR4YJBj6TxRjpORdKhhEBnlgEAZ5YBAGeWAQBnlUNiiGD6KjAi1Gi3lg0Cg+rDaZdxhEBnlgEAZ5JA+KWf+nt3NJmtpnELQYLeaBQYLfKp+EBH3e/gsAAAAASUVORK5CYII=" alt="" width="72" height="111">
+      <div id="hearts" class="hearts"></div>
+    </div>
     <div class="buttons">
       <button id="save" class="save" type="button">Save Akshat</button>
       <button id="evict" class="evict" type="button">Evict Akshat</button>
@@ -150,16 +179,23 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
   var evictBtn = document.getElementById('evict');
   var toast = document.getElementById('toast');
   var result = document.getElementById('result');
+  var scene = document.getElementById('scene');
+  var hearts = document.getElementById('hearts');
   var tries = 0;
   var done = false;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var canHover = window.matchMedia('(hover: hover)').matches;
 
   var lines = [
-    'Vote rejected. Bigg Boss says: no no no.',
-    'Still rejected. Akshat has locked himself in the confession room.',
+    'Vote rejected. Akshat walks out, then Bigg Boss says: no no no.',
+    'Still rejected. He tried to leave again and the door was locked.',
     'The Evict button is tired. It wants to save him too.'
   ];
+
+  function walkFor(ms) {
+    scene.classList.add('moving');
+    setTimeout(function () { if (!done) scene.classList.remove('moving'); }, ms);
+  }
 
   function moveEvict() {
     var s = Math.max(0.7, 1 - tries * 0.1);
@@ -167,6 +203,22 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     var y = reduce ? 0 : Math.round((Math.random() - 0.5) * 14);
     evictBtn.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')';
   }
+
+  function stepCloser() {
+    if (done || tries > 0 && scene.classList.contains('leaving')) return;
+    scene.classList.add('near');
+    walkFor(550);
+  }
+  function stepBack() {
+    if (done) return;
+    scene.classList.remove('near');
+    walkFor(550);
+  }
+
+  saveBtn.addEventListener('pointerenter', function () { if (canHover) stepCloser(); });
+  saveBtn.addEventListener('pointerleave', function () { if (canHover) stepBack(); });
+  saveBtn.addEventListener('focus', stepCloser);
+  saveBtn.addEventListener('blur', stepBack);
 
   evictBtn.addEventListener('pointerenter', function () {
     if (canHover && !done && tries < 3) moveEvict();
@@ -179,9 +231,52 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     tries += 1;
     moveEvict();
     if (tries >= 3) evictBtn.textContent = 'Fine, save him';
+    scene.classList.remove('near');
+    scene.classList.add('leaving');
+    walkFor(1600);
+    setTimeout(function () { if (!done) scene.classList.remove('leaving'); }, 900);
   });
 
   saveBtn.addEventListener('click', save);
+
+  function heart(cls) {
+    var rows = ['011000110', '111101111', '111111111', '111111111', '011111110', '001111100', '000111000', '000010000'];
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 9 8');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('class', 'hrt ' + cls);
+    svg.setAttribute('aria-hidden', 'true');
+    rows.forEach(function (row, y) {
+      for (var x = 0; x < 9; x++) {
+        if (row[x] === '1') {
+          var r = document.createElementNS(ns, 'rect');
+          r.setAttribute('x', x); r.setAttribute('y', y);
+          r.setAttribute('width', 1); r.setAttribute('height', 1);
+          r.setAttribute('fill', (x === 1 && y === 1) || (x === 2 && y === 1) ? '#ff7b7b' : '#e3262e');
+          svg.appendChild(r);
+        }
+      }
+    });
+    return svg;
+  }
+
+  function celebrate() {
+    scene.classList.remove('moving');
+    hearts.appendChild(heart('still'));
+    if (reduce) return;
+    for (var i = 0; i < 6; i++) {
+      (function (i) {
+        setTimeout(function () {
+          var h = heart('float');
+          h.style.setProperty('--dx', Math.round((Math.random() - 0.5) * 60) + 'px');
+          hearts.appendChild(h);
+          setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, 1700);
+        }, i * 280);
+      })(i);
+    }
+    confetti();
+  }
 
   function save() {
     if (done) return;
@@ -189,10 +284,18 @@ canvas#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-
     saveBtn.disabled = true;
     evictBtn.disabled = true;
     evictBtn.style.transform = '';
-    toast.textContent = 'Vote counted: SAVE. Bigg Boss announces the result.';
-    result.hidden = false;
-    result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    if (!reduce) confetti();
+    scene.classList.remove('near', 'leaving');
+    scene.classList.add('together', 'moving');
+    toast.textContent = 'Vote counted: SAVE. They walk toward each other...';
+    var wait = reduce ? 0 : 2100;
+    setTimeout(function () {
+      celebrate();
+      toast.textContent = 'Jaanu saved Akshat. Bigg Boss announces the result.';
+    }, wait);
+    setTimeout(function () {
+      result.hidden = false;
+      result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }, reduce ? 0 : wait + 1600);
   }
 
   function confetti() {
